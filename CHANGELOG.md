@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.5.0 - 2026-12-02
+
+Minor release because the `Quonfig.Sdk` floor moved (qfg-8seuf.24).
+
+### Changed
+
+- **Requires `Quonfig.Sdk` 2.3.0 or later** (was 2.2.0). 2.3.0 is the first
+  release that reads secrets stored in the workspace's `secrets/` directory
+  (qf1), so the provider can now serve those values: a secret resolves as a
+  string, decrypted with the keys in your `QUONFIG_KEYSET*` env vars.
+- **Old-format (`decryptWith`) values no longer decrypt**, same as in
+  `Quonfig.Sdk` 2.3.0. Such a value returns your default with reason `ERROR`
+  and error type `GENERAL`, like any other decryption failure. Move secrets to
+  `secrets/` (qf1) with the CLI.
+
 ## 2.4.0 - 2026-11-12
 
 Minor release because the `Quonfig.Sdk` floor moved (qfg-ln7d).
