@@ -674,6 +674,52 @@ public sealed class QuonfigProviderTests
         Mappings.ErrorTypeFor(Quonfig.Sdk.ErrorCode.FlagNotFound).Should().Be(ErrorType.FlagNotFound);
         Mappings.ErrorTypeFor(Quonfig.Sdk.ErrorCode.TypeMismatch).Should().Be(ErrorType.TypeMismatch);
         Mappings.ErrorTypeFor(Quonfig.Sdk.ErrorCode.General).Should().Be(ErrorType.General);
+        Mappings.ErrorTypeFor(Quonfig.Sdk.ErrorCode.ParseError).Should().Be(ErrorType.ParseError);
+        // Quonfig.Sdk 3.0 reports a pre-ready details read as ProviderNotReady.
+        Mappings.ErrorTypeFor(Quonfig.Sdk.ErrorCode.ProviderNotReady).Should().Be(ErrorType.ProviderNotReady);
+        Mappings.ReasonFor(Quonfig.Sdk.Reason.Error, Quonfig.Sdk.ErrorCode.ProviderNotReady).Should().Be(Reason.Error);
+    }
+
+    [Fact]
+    public async Task CustomClient_NotReady_ReturnsDefault_WithProviderNotReady()
+    {
+        // Quonfig.Sdk 3.0 puts IsReady on IQuonfig, so readiness no longer needs the concrete client:
+        // a custom IQuonfig that is not ready is not evaluated.
+        var stub = ReadinessQuonfig.Create(ready: false);
+        var provider = new QuonfigProvider(stub);
+
+        var b = await provider.ResolveBooleanValueAsync("some-flag", true);
+        b.Value.Should().BeTrue();
+        b.ErrorType.Should().Be(ErrorType.ProviderNotReady);
+        b.Reason.Should().Be(Reason.Error);
+        ((ReadinessQuonfig)(object)stub).Reads.Should().BeEmpty();
+    }
+
+    /// <summary>An <see cref="IQuonfig"/> with a fixed <see cref="IQuonfig.IsReady"/> that records any read.</summary>
+    public class ReadinessQuonfig : System.Reflection.DispatchProxy
+    {
+        private bool _ready;
+
+        public System.Collections.Generic.List<string> Reads { get; } = new();
+
+        public static IQuonfig Create(bool ready)
+        {
+            var proxy = Create<IQuonfig, ReadinessQuonfig>();
+            ((ReadinessQuonfig)(object)proxy)._ready = ready;
+            return proxy;
+        }
+
+        protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args)
+        {
+            var name = targetMethod!.Name;
+            if (name == "get_" + nameof(IQuonfig.IsReady))
+            {
+                return _ready;
+            }
+
+            Reads.Add(name);
+            throw new System.NotSupportedException(name);
+        }
     }
 
     [Fact]

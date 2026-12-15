@@ -166,6 +166,11 @@ public sealed class ParseErrorPassthroughTests
                 return Task.CompletedTask;
             }
 
+            if (name == "get_" + nameof(IQuonfig.IsReady))
+            {
+                return true;
+            }
+
             if (name.EndsWith("Details", StringComparison.Ordinal))
             {
                 var defaultValue = args is { Length: > 2 } ? args[2] : null;
