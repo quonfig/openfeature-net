@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 - 2026-12-15
 
-Moves to `Quonfig.Sdk` 3.0.0 (qfg-8seuf.29.14). Not released yet; because the
-provider exposes `Quonfig.Sdk` types, the next release is a major.
+Moves to `Quonfig.Sdk` 3.0.0 (qfg-8seuf.29.14). Because the
+provider exposes `Quonfig.Sdk` types, this is a major release.
 
 ### BREAKING
 
