@@ -350,11 +350,8 @@ public sealed class QuonfigProvider : FeatureProvider
             "default",
             "provider not initialized");
 
-    /// <summary>
-    /// True once the client holds a config from Quonfig. Only the concrete SDK client exposes readiness
-    /// (it is not on <see cref="IQuonfig"/>), so any other implementation counts as ready.
-    /// </summary>
-    private static bool IsClientReady(IQuonfig client) => client is not QuonfigClient q || q.IsReady;
+    /// <summary>True once the client holds a config from Quonfig (<see cref="IQuonfig.IsReady"/>, Quonfig.Sdk 3.0+).</summary>
+    private static bool IsClientReady(IQuonfig client) => client.IsReady;
 
     /// <summary>
     /// Background watch for a client that is not ready after <see cref="InitializeAsync"/>: optionally emits
@@ -363,7 +360,7 @@ public sealed class QuonfigProvider : FeatureProvider
     private void WatchForHeal(IQuonfig client, string? deferredError)
     {
         // One watch per provider: a repeated InitializeAsync joins the client's retry and must not emit twice.
-        if (client is not QuonfigClient q || Interlocked.Exchange(ref _watching, 1) == 1)
+        if (Interlocked.Exchange(ref _watching, 1) == 1)
         {
             return;
         }
@@ -379,7 +376,7 @@ public sealed class QuonfigProvider : FeatureProvider
                         // The OF SDK sets READY right after InitializeAsync returns. Give that a moment
                         // so this ERROR lands after it instead of being overwritten.
                         await Task.Delay(ContinueErrorDelay, token).ConfigureAwait(false);
-                        if (!q.IsReady)
+                        if (!client.IsReady)
                         {
                             await EmitAsync(new ProviderEventPayload
                             {
@@ -391,7 +388,7 @@ public sealed class QuonfigProvider : FeatureProvider
                         }
                     }
 
-                    await q.WaitForReadyAsync(token).ConfigureAwait(false);
+                    await client.WaitForReadyAsync(token).ConfigureAwait(false);
                     Interlocked.Exchange(ref _ready, 1);
                     await EmitAsync(new ProviderEventPayload
                     {

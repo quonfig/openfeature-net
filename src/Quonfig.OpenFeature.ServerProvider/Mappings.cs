@@ -44,7 +44,8 @@ internal static class Mappings
     /// <summary>Maps a Quonfig <see cref="ErrorCode"/> to an OpenFeature <see cref="OFConst.ErrorType"/>.</summary>
     /// <remarks>
     /// The SDK's <see cref="ErrorCode.ParseError"/> (a value of the requested type that does not parse,
-    /// qfg-wg1n) maps to <c>PARSE_ERROR</c>. Any other code the provider does not know stays <c>GENERAL</c>.
+    /// qfg-wg1n) maps to <c>PARSE_ERROR</c>, and <see cref="ErrorCode.ProviderNotReady"/> (a details read
+    /// before the first config, Quonfig.Sdk 3.0) to <c>PROVIDER_NOT_READY</c>. Any other code the provider does not know stays <c>GENERAL</c>.
     /// </remarks>
     public static OFConst.ErrorType ErrorTypeFor(ErrorCode? errorCode) => errorCode switch
     {
@@ -53,6 +54,7 @@ internal static class Mappings
         ErrorCode.TypeMismatch => OFConst.ErrorType.TypeMismatch,
         ErrorCode.General => OFConst.ErrorType.General,
         ErrorCode.ParseError => OFConst.ErrorType.ParseError,
+        ErrorCode.ProviderNotReady => OFConst.ErrorType.ProviderNotReady,
         _ => OFConst.ErrorType.General,
     };
 

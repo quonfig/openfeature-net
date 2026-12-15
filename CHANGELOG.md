@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+Moves to `Quonfig.Sdk` 3.0.0 (qfg-8seuf.29.14). Not released yet; because the
+provider exposes `Quonfig.Sdk` types, the next release is a major.
+
+### BREAKING
+
+- **Requires `Quonfig.Sdk` 3.0.0** (was 2.3.0). The SDK types the provider
+  exposes now come from 3.x: `GetClient()` returns the 3.0 `IQuonfig` (which
+  gains `IsReady`, `WaitForReadyAsync` and `FlushAsync`), and
+  `QuonfigProviderOptions.ConfigureClient` / `OnInitFailure` take the 3.0
+  `QuonfigOptions` / `OnInitFailure`. Code that uses `Quonfig.Sdk` directly
+  next to the provider must follow the SDK's 3.0 upgrade notes (the 4-argument
+  `Value` constructor, `Value.DecryptWith`, `Resolver`'s `keyResolver` and
+  `AesGcmCompat` are gone).
+
+### Changed
+
+- `Quonfig.Sdk` 3.0 drops the old `decryptWith` secrets format. A value that
+  still carries `decryptWith` is now served as its stored value instead of
+  failing with `GENERAL`; qf1 values in `secrets/` are the only secrets
+  format. Move any remaining `decryptWith` value to `secrets/` with the CLI.
+- Readiness comes from `IQuonfig.IsReady` / `WaitForReadyAsync` (new in
+  `Quonfig.Sdk` 3.0) instead of a cast to the concrete client, so a custom
+  `IQuonfig` that is not ready also returns your default with
+  `PROVIDER_NOT_READY`.
+- The SDK's new `ErrorCode.ProviderNotReady` maps to OpenFeature
+  `PROVIDER_NOT_READY` (it was unknown and would have been `GENERAL`).
+- No change to reasons or error codes for a ready client.
+
 ## 2.5.0 - 2026-12-02
 
 Minor release because the `Quonfig.Sdk` floor moved (qfg-8seuf.24).
